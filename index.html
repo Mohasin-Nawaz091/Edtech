@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduDash - The Future of Learning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-indigo': '#4f46e5',
+                        'primary-teal': '#14b8a6',
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fb;
+        }
+        /* Custom scrollbar for better appearance */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Custom Animations */
+        .slide-in-up {
+            animation: slideInUp 0.7s ease-out;
+        }
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-pop {
+            transition: all 0.3s ease;
+        }
+        .card-pop:hover {
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        .lesson-item-hover:hover {
+            background-color: #eef2ff;
+            transition: background-color 0.2s;
+        }
+
+        /* Dark Mode Styles */
+        .dark {
+            background-color: #0f172a; /* Slate-900 */
+        }
+        .dark #app-container, .dark #content {
+            background-color: #0f172a !important;
+        }
+        .dark .bg-white {
+            background-color: #1e293b !important; /* Slate-800 for cards */
+            color: #e2e8f0;
+        }
+        .dark .text-gray-800 {
+            color: #f8fafc;
+        }
+        .dark .text-gray-600 {
+            color: #94a3b8;
+        }
+        .dark .bg-gray-100 {
+            background-color: #334155 !important;
+        }
+        .dark .bg-indigo-700 {
+             background-color: #3730a3 !important;
+        }
+        .dark .border-gray-300 {
+            border-color: #334155;
+        }
+        .dark footer {
+            background-color: #0a0e16;
+        }
+        .dark .lesson-item-hover:hover {
+            background-color: #334155;
+        }
+        .dark .bg-indigo-50 {
+            background-color: #1f2937 !important;
+        }
+        /* FIX: Ensure dark mode colors for progress bars (bg-primary-indigo & bg-green-500) are visible */
+        .dark .bg-primary-indigo {
+            background-color: #14b8a6 !important; /* primary-teal in dark mode */
+        }
+        .dark .bg-green-500 {
+            background-color: #4ade80 !important; /* Lighter green for visibility */
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container" class="min-h-screen flex flex-col">
+
+    <header class="bg-white shadow-lg sticky top-0 z-50">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <a href="#home" class="text-3xl font-extrabold text-primary-indigo hover:text-primary-teal transition duration-300">EduDash</a>
+            <div class="flex items-center space-x-6">
+                <a href="#courses" class="text-gray-600 hover:text-primary-teal font-semibold transition hidden sm:block">Courses</a>
+                <a href="#dashboard" class="text-gray-600 hover:text-primary-teal font-semibold">Dashboard</a>
+                <button id="dark-mode-toggle" class="p-2 rounded-full text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-slate-700 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main id="content" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full"></main>
+    
+    <div id="status-message-box" class="fixed top-4 right-4 z-[9999] p-4 rounded-lg shadow-xl text-white font-semibold transform transition-all duration-300 ease-out hidden"></div>
+
+    <footer class="bg-gray-800 text-white mt-auto dark:bg-slate-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-8">
+                <div class="col-span-2 md:col-span-1">
+                    <h5 class="font-extrabold text-3xl mb-4 text-primary-teal">EduDash</h5>
+                    <p class="text-gray-400 text-sm">Empowering the next generation of digital leaders through accessible, high-quality education.</p>
+                </div>
+                <div>
+                    <h5 class="font-bold text-lg mb-4">Quick Links</h5>
+                    <ul>
+                        <li><a href="#courses" class="text-gray-400 hover:text-indigo-400 text-sm transition">Course Catalog</a></li>
+                        <li><a href="#dashboard" class="text-gray-400 hover:text-indigo-400 text-sm transition">My Learning</a></li>
+                        <li><a href="#home" class="text-gray-400 hover:text-indigo-400 text-sm transition">Home</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="font-bold text-lg mb-4">Support</h5>
+                    <ul>
+                        <li><a href="#" class="text-gray-400 hover:text-indigo-400 text-sm transition">Help Center</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-indigo-400 text-sm transition">FAQ</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-indigo-400 text-sm transition">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-span-2">
+                    <h5 class="font-bold text-lg mb-4">Categories</h5>
+                    <div id="footer-categories" class="flex flex-wrap gap-2">
+                        </div>
+                </div>
+            </div>
+            <div class="mt-12 pt-6 border-t border-gray-700 text-center text-sm text-gray-500">
+                &copy; 2023 EduDash. All rights reserved. Built with Tailwind CSS.
+            </div>
+        </div>
+    </footer>
+
+</div>
+
+<script>
+    // --- Configuration and Data ---
+
+    // Define the course data structure (simulating courses.json load)
+    const COURSES = [
+        {
+            id: 1,
+            title: "Fundamentals of JavaScript",
+            category: "Web Development",
+            level: "Beginner",
+            image: "https://placehold.co/600x400/4f46e5/ffffff?text=JS+Fundamentals",
+            banner: "https://placehold.co/1200x350/4f46e5/ffffff?text=JavaScript+Mastery+in+20+Days",
+            description: "Master the core concepts of JavaScript, including variables, functions, DOM manipulation, and modern ES6 features. This course is essential for any aspiring front-end developer and the foundation of all modern web applications.",
+            lessons: [
+                { id: 101, title: "1. Introduction to the DOM", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Learn how the Document Object Model (DOM) represents web page structure and how JavaScript interacts with it to create dynamic content. We cover basic selectors and manipulation methods.", quiz: false },
+                { id: 102, title: "2. Functions and Scope", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "A deep dive into JavaScript functions, arrow functions, and the intricacies of scope (lexical and dynamic). Essential knowledge for writing clean, reusable code.", quiz: false },
+                { id: 103, title: "3. Asynchronous JavaScript (Promises)", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Understand how asynchronous operations work using Promises. We'll cover pending, fulfilled, and rejected states, and introduce async/await for cleaner code.", quiz: false },
+                { id: 104, title: "4. Working with the Fetch API", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Learn to make HTTP requests using the Fetch API to retrieve and send data to a server. This is crucial for building real-world applications.", quiz: false },
+                { id: 105, title: "Final Quiz: Core Concepts", video: null, content: "Congratulations on completing the lessons! Time to test your knowledge with the final assessment.", quiz: true }
+            ],
+            quiz: [
+                { q: "What is JavaScript primarily used for?", options: ["Styling web pages", "Creating interactive web content", "Server-side operations", "Database management"], answer: "Creating interactive web content" },
+                { q: "Which keyword is used to declare a constant variable?", options: ["var", "let", "const", "static"], answer: "const" },
+                { q: "What is the purpose of the DOM?", options: ["Define CSS rules", "Structure database entries", "Represent the structure of an HTML document", "Run server-side code"], answer: "Represent the structure of an HTML document" },
+                { q: "What is the result of '2' + 2 in JavaScript?", options: ["4", "22", "NaN", "Error"], answer: "22" },
+                { q: "What is a Promise?", options: ["A guarantee to fix bugs", "A value that may be available now, or in the future", "A type of loop", "A function declaration"], answer: "A value that may be available now, or in the future" }
+            ]
+        },
+        {
+            id: 2,
+            title: "Advanced Tailwind CSS & UI/UX",
+            category: "Design & UI/UX",
+            level: "Intermediate",
+            image: "https://placehold.co/600x400/14b8a6/ffffff?text=Tailwind+Mastery",
+            banner: "https://placehold.co/1200x350/14b8a6/ffffff?text=Utility-First+Design+Principles",
+            description: "Dive deep into custom configurations, complex utility patterns, and advanced responsive strategies to build stunning, performance-optimized UIs with Tailwind CSS.",
+            lessons: [
+                { id: 201, title: "1. Setup and Custom Theme", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Customizing colors, fonts, and spacing in your Tailwind configuration file to match brand guidelines.", quiz: false },
+                { id: 202, title: "2. Complex Responsive Grids", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Building multi-column, adaptive layouts using advanced grid and flex utilities across multiple breakpoints.", quiz: false },
+                { id: 203, title: "3. Implementing Dark Mode", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Strategies for dual-theming, focusing on color contrast and persistent user preferences.", quiz: false },
+                { id: 204, title: "4. Final Quiz: Design Mastery", video: null, content: "Test your knowledge of utility classes, responsive design, and configuration.", quiz: true }
+            ],
+            quiz: [
+                { q: "Which utility is best for centering a block element horizontally?", options: ["align-center", "mx-auto", "center-block", "justify-center"], answer: "mx-auto" },
+                { q: "What does the 'group' utility class enable?", options: ["Setting CSS variables", "Applying styles to child elements on parent hover", "Creating a grid layout", "Defining component scope"], answer: "Applying styles to child elements on parent hover" },
+                { q: "Which file is used for Tailwind configuration?", options: ["tailwind.css", "config.js", "tailwind.config.js", "styles.css"], answer: "tailwind.config.js" },
+                { q: "What does UI/UX stand for?", options: ["Universal Interface/Xerox", "User Interface/User Experience", "Utility Index/User X-axis", "Unit Installation/X-ray"], answer: "User Interface/User Experience" },
+                { q: "The default mobile-first breakpoint prefix is:", options: ["sm:", "xs:", "There is no prefix", "base:"], answer: "There is no prefix" }
+            ]
+        },
+        {
+            id: 3,
+            title: "Introduction to Data Science with Python",
+            category: "Data & Analytics",
+            level: "Advanced",
+            image: "https://placehold.co/600x400/f59e0b/ffffff?text=Data+Science+Core",
+            banner: "https://placehold.co/1200x350/f59e0b/ffffff?text=The+Data+Science+Pipeline",
+            description: "A comprehensive introduction to data science workflows, covering Python libraries (Pandas, NumPy, Matplotlib), statistical analysis, and basic machine learning concepts.",
+            lessons: [
+                { id: 301, title: "1. Python Setup and Pandas", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Setting up your environment and mastering the Pandas library for data manipulation and analysis.", quiz: false },
+                { id: 302, title: "2. Exploratory Data Analysis (EDA)", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Techniques for summarizing data's main characteristics, often with visual methods, to understand the dataset.", quiz: false },
+                { id: 303, title: "3. Introduction to Scikit-learn", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Understanding the difference between supervised and unsupervised learning, and basic model training.", quiz: true }
+            ],
+            quiz: [ /* ... quiz questions ... */ ]
+        },
+        {
+            id: 4,
+            title: "Cloud Fundamentals: AWS",
+            category: "Cloud Computing",
+            level: "Beginner",
+            image: "https://placehold.co/600x400/0369a1/ffffff?text=Cloud+Basics",
+            banner: "https://placehold.co/1200x350/0369a1/ffffff?text=AWS+Cloud+Architecture",
+            description: "Learn the foundational concepts of cloud computing and the core services offered by Amazon Web Services (AWS), preparing you for entry-level cloud certifications.",
+            lessons: [
+                { id: 401, title: "1. What is Cloud Computing?", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Define cloud computing, its deployment models (public, private, hybrid), and service models (IaaS, PaaS, SaaS).", quiz: false },
+                { id: 402, title: "2. Core AWS Services (EC2, S3)", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "A deep dive into Elastic Compute Cloud (EC2) for virtual servers and Simple Storage Service (S3) for object storage.", quiz: true }
+            ],
+            quiz: [ /* ... quiz questions ... */ ]
+        },
+        {
+            id: 5,
+            title: "Modern SQL & Database Design",
+            category: "Data & Analytics",
+            level: "Intermediate",
+            image: "https://placehold.co/600x400/34d399/ffffff?text=SQL+Database",
+            banner: "https://placehold.co/1200x350/34d399/ffffff?text=Relational+Database+Design",
+            description: "Master complex SQL queries, relational database design principles, and optimization techniques for high-performance applications.",
+            lessons: [
+                { id: 501, title: "1. Advanced Joins and Subqueries", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Going beyond basic JOINs: LEFT, RIGHT, FULL, and using nested subqueries for complex data retrieval.", quiz: false },
+                { id: 502, title: "2. Normalization and Indexing", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Learn 1NF, 2NF, 3NF and how to create efficient indexes to speed up query performance.", quiz: true }
+            ],
+            quiz: [ /* ... quiz questions ... */ ]
+        },
+        {
+            id: 6,
+            title: "Design Thinking & Prototyping",
+            category: "Design & UI/UX",
+            level: "Beginner",
+            image: "https://placehold.co/600x400/9333ea/ffffff?text=Design+Thinking",
+            banner: "https://placehold.co/1200x350/9333ea/ffffff?text=The+Five+Stages+of+Design",
+            description: "An introduction to the human-centered approach to innovation, covering empathy, ideation, and rapid prototyping using tools like Figma.",
+            lessons: [
+                { id: 601, title: "1. Empathize and Define", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Learn techniques for user interviews, observation, and defining a clear problem statement.", quiz: false },
+                { id: 602, title: "2. Ideate and Prototype", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Brainstorming methods and turning ideas into low-fidelity and high-fidelity prototypes.", quiz: false },
+                { id: 603, title: "3. Final Quiz: Design Process", video: null, content: "Test your understanding of the core design thinking loop.", quiz: true }
+            ],
+            quiz: [ /* ... quiz questions ... */ ]
+        },
+        {
+            id: 7,
+            title: "Python for Beginners",
+            category: "Programming",
+            level: "Beginner",
+            image: "https://placehold.co/600x400/3b82f6/ffffff?text=Python+Intro",
+            banner: "https://placehold.co/1200x350/3b82f6/ffffff?text=Scripting+and+Automation",
+            description: "Start your programming journey with Python. Covers basic syntax, control flow, functions, and file handling.",
+            lessons: [
+                { id: 701, title: "1. Variables and Data Types", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Understanding how to store and manipulate different types of data in Python.", quiz: false },
+                { id: 702, title: "2. Loops and Conditional Statements", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Mastering flow control: using `if/else`, `for` loops, and `while` loops.", quiz: false },
+                { id: 703, title: "3. Functions and Modules", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Writing reusable code blocks and importing external libraries.", quiz: true }
+            ],
+            quiz: [ /* ... quiz questions ... */ ]
+        },
+        {
+            id: 8,
+            title: "Advanced React & State Management",
+            category: "Web Development",
+            level: "Advanced",
+            image: "https://placehold.co/600x400/f97316/ffffff?text=React+Hooks",
+            banner: "https://placehold.co/1200x350/f97316/ffffff?text=Enterprise+React+Development",
+            description: "Explore custom hooks, context API, Redux/Zustand patterns, performance optimization, and server-side rendering in modern React applications.",
+            lessons: [
+                { id: 801, title: "1. Custom Hooks and Side Effects", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Creating reusable logic with custom hooks and managing complex side effects with `useEffect`.", quiz: false },
+                { id: 802, title: "2. Context API and Performance", video: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1", content: "Using Context for global state without prop drilling and optimizing rendering using `memo` and `useCallback`.", quiz: false },
+                { id: 803, title: "3. Final Quiz: React Expert", video: null, content: "Prove your expertise in advanced React concepts.", quiz: true }
+            ],
+            quiz: [ /* ... quiz questions ... */ ]
+        }
+    ];
+
+    // --- State Management ---
+
+    let progressData = {}; // Stores the user's progress loaded from localStorage
+    const STORAGE_KEY = 'lmsUserData';
+    const ACHIEVEMENTS_KEY = 'lmsAchievements';
+
+    // Badge configuration (Level is the number of courses completed)
+    const BADGES = {
+        1: { name: "First Step", icon: '&#127891;', color: 'text-indigo-500', description: "Completed 1 Course." },
+        3: { name: "Trailblazer", icon: '&#128640;', color: 'text-primary-teal', description: "Completed 3 Courses." },
+        5: { name: "Master Learner", icon: '&#128081;', color: 'text-yellow-500', description: "Completed 5 Courses." },
+        8: { name: "EduDash Grandmaster", icon: '&#127942;', color: 'text-red-600', description: "Completed All Courses!" }
+    };
+
+    let achievements = []; // Stores the user's unlocked achievements
+
+    /**
+     * Loads user data from localStorage.
+     */
+    function loadData() {
+        const progressRaw = localStorage.getItem(STORAGE_KEY);
+        const achievementsRaw = localStorage.getItem(ACHIEVEMENTS_KEY);
+        try {
+            progressData = progressRaw ? JSON.parse(progressRaw) : {};
+            achievements = achievementsRaw ? JSON.parse(achievementsRaw) : [];
+        } catch (e) {
+            console.error("Error parsing progress data from localStorage:", e);
+            progressData = {};
+            achievements = [];
+        }
+    }
+
+    /**
+     * Saves user data back to localStorage.
+     */
+    function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progressData));
+        localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify(achievements));
+    }
+
+    // --- Utility Functions ---
+
+    /**
+     * Finds a course by its ID.
+     */
+    function findCourse(id) {
+        return COURSES.find(c => c.id === parseInt(id));
+    }
+
+    /**
+     * Gets or initializes progress data for a specific course.
+     */
+    function getCourseProgress(courseId) {
+        const id = courseId.toString();
+        if (!progressData[id]) {
+            progressData[id] = {
+                enrolled: false,
+                progress: 0,
+                completedLessons: [],
+                lastVisitedLessonId: null,
+                quizScore: null,
+                quizStatus: null
+            };
+        }
+        return progressData[id];
+    }
+
+    /**
+     * Calculates the progress percentage for a course.
+     */
+    function calculateProgressPercentage(course, progress) {
+        if (!course || !progress) return 0;
+        const totalLessons = course.lessons.length;
+        if (totalLessons === 0) return 100;
+        const completedCount = progress.completedLessons.length;
+        const percentage = Math.round((completedCount / totalLessons) * 100);
+        return Math.min(percentage, 100);
+    }
+
+    /**
+     * Checks and awards achievements/badges.
+     */
+    function checkAndAwardAchievements() {
+        const completedCourses = COURSES.filter(course => {
+            const progress = getCourseProgress(course.id);
+            return progress.progress === 100 && progress.quizStatus === 'Passed';
+        }).length;
+
+        Object.keys(BADGES).forEach(level => {
+            const levelNum = parseInt(level);
+            const badge = BADGES[level];
+            const badgeId = `badge-${levelNum}`;
+
+            if (completedCourses >= levelNum && !achievements.some(a => a.id === badgeId)) {
+                achievements.push({ id: badgeId, ...badge, awardedAt: new Date().toISOString() });
+                showStatusMessage(`🎉 Achievement Unlocked: ${badge.name}!`, 'bg-primary-teal');
+            }
+        });
+
+        saveData();
+    }
+
+    // --- Page Rendering Functions ---
+
+    const contentDiv = document.getElementById('content');
+
+    /**
+     * Generates a single course card HTML.
+     */
+    function generateCourseCard(course) {
+        const progress = getCourseProgress(course.id);
+        const progressPercent = calculateProgressPercentage(course, progress);
+        const progressColor = progressPercent === 100 ? 'bg-green-500' : 'bg-primary-indigo';
+
+        return `
+            <div class="bg-white rounded-xl card-pop overflow-hidden shadow-xl slide-in-up">
+                <img src="${course.image}" alt="${course.title}" class="w-full h-40 object-cover object-center">
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-primary-teal bg-teal-100 dark:bg-slate-700 dark:text-primary-teal px-3 py-1 rounded-full">${course.category}</span>
+                        <span class="text-sm font-medium text-gray-500 dark:text-gray-400">${course.level}</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-4 line-clamp-2">${course.title}</h3>
+
+                    <div class="mb-4">
+                        <div class="text-sm font-medium mb-1 text-gray-600 dark:text-gray-400">Progress: ${progressPercent}%</div>
+                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                            <div class="${progressColor} h-2 rounded-full transition-all duration-700" style="width: ${progressPercent}%;"></div>
+                        </div>
+                    </div>
+
+                    <a href="#course/${course.id}" class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-md text-white bg-primary-indigo hover:bg-primary-teal focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-indigo transition duration-300">
+                        ${progressPercent === 100 ? 'View Certificate' : (progressPercent > 0 ? 'Continue Course' : 'Start Course')}
+                    </a>
+                </div>
+            </div>
+        `;
+    }
+
+    /**
+     * Renders the Homepage (8 Detailed Sections).
+     */
+    function renderHomepage() {
+        // 1. Get unique categories for sections
+        const uniqueCategories = [...new Set(COURSES.map(c => c.category))];
+        
+        // 2. Filter 3 featured and 3 recent courses
+        const featuredCourses = COURSES.slice(0, 3);
+        const popularCourses = COURSES.slice(3, 6);
+
+        contentDiv.innerHTML = `
+            <div class="space-y-20">
+                <section class="bg-gradient-to-r from-primary-indigo to-primary-teal text-white rounded-3xl p-10 md:p-24 shadow-[0_15px_30px_-15px_rgba(79,70,229,0.7)] slide-in-up">
+                    <h1 class="text-5xl md:text-7xl font-extrabold mb-6 leading-tight">Unlock Your Potential. Learn Anything.</h1>
+                    <p class="text-xl mb-10 opacity-90 max-w-3xl">The definitive platform for professional growth, offering structured learning paths in Web Development, Data Science, and Cloud Computing.</p>
+                    <a href="#courses" class="inline-block bg-white text-primary-indigo font-bold py-4 px-10 rounded-full text-lg shadow-2xl hover:bg-gray-100 transition duration-300 transform hover:-translate-y-1">
+                        Explore 80+ Courses
+                    </a>
+                </section>
+
+                <section>
+                    <h2 class="text-4xl font-bold text-gray-800 dark:text-white mb-10 border-b-4 border-primary-teal inline-block pb-2 slide-in-up">🔥 Featured Learning Paths</h2>
+                    <div id="featured-courses-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
+                        ${featuredCourses.map(generateCourseCard).join('')}
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="text-4xl font-bold text-gray-800 dark:text-white mb-10 text-center slide-in-up">Why Learn with EduDash?</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                        <div class="bg-white p-8 rounded-xl shadow-lg card-pop dark:bg-slate-800 slide-in-up" style="animation-delay: 100ms;">
+                            <span class="text-4xl text-primary-teal mb-4 block">&#128170;</span>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Trackable Progress</h3>
+                            <p class="text-gray-600 dark:text-gray-400">Real-time progress bars and quiz scores saved locally, ensuring you never lose your place.</p>
+                        </div>
+                        <div class="bg-white p-8 rounded-xl shadow-lg card-pop dark:bg-slate-800 slide-in-up" style="animation-delay: 200ms;">
+                            <span class="text-4xl text-primary-teal mb-4 block">&#128274;</span>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Structured Learning</h3>
+                            <p class="text-gray-600 dark:text-gray-400">Next lessons are locked until the prerequisite is completed, enforcing mastery of concepts.</p>
+                        </div>
+                        <div class="bg-white p-8 rounded-xl shadow-lg card-pop dark:bg-slate-800 slide-in-up" style="animation-delay: 300ms;">
+                            <span class="text-4xl text-primary-teal mb-4 block">&#127942;</span>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Gamified Experience</h3>
+                            <p class="text-gray-600 dark:text-gray-400">Unlock unique badges and achievements as you complete courses and master new skills.</p>
+                        </div>
+                    </div>
+                </section>
+                
+                <section>
+                    <h2 class="text-4xl font-bold text-gray-800 dark:text-white mb-8 border-b-4 border-primary-indigo inline-block pb-2 slide-in-up">Browse by Category</h2>
+                    <div id="categories-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+                        ${uniqueCategories.map(category => `
+                            <div class="bg-white p-6 rounded-xl shadow-md hover:bg-indigo-50 dark:hover:bg-slate-700 transition duration-200 cursor-pointer text-center card-pop slide-in-up">
+                                <p class="text-3xl mb-3">${category === "Web Development" ? '💻' : category === "Design & UI/UX" ? '🎨' : category === "Data & Analytics" ? '📊' : category === "Cloud Computing" ? '☁️' : category === "Programming" ? '🐍' : '📚'}</p>
+                                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">${category}</h3>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="text-4xl font-bold text-gray-800 dark:text-white mb-10 border-b-4 border-primary-teal inline-block pb-2 slide-in-up">📈 Latest & Popular Picks</h2>
+                    <div id="popular-courses-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
+                        ${popularCourses.map(generateCourseCard).join('')}
+                    </div>
+                    <div class="text-center mt-12">
+                        <a href="#courses" class="text-primary-indigo hover:text-primary-teal font-extrabold text-xl transition duration-300 transform hover:translate-x-1 inline-flex items-center">
+                            View Full Course Catalog 
+                            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </a>
+                    </div>
+                </section>
+
+                <section class="bg-gray-100 dark:bg-slate-800 p-10 md:p-16 rounded-2xl">
+                    <h2 class="text-4xl font-bold text-gray-800 dark:text-white mb-12 text-center slide-in-up">What Our Students Say</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="bg-white p-6 rounded-xl shadow-xl border-t-4 border-primary-indigo card-pop dark:bg-slate-700 slide-in-up" style="animation-delay: 50ms;">
+                            <p class="text-3xl mb-4 text-primary-teal">★★★★★</p>
+                            <p class="text-gray-600 dark:text-gray-300 italic">"The Python course was challenging but incredibly rewarding. The lesson locking feature kept me focused and ensured I truly understood each step."</p>
+                            <p class="mt-4 font-semibold text-gray-800 dark:text-white">- Alex R., Software Engineer</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-xl border-t-4 border-primary-teal card-pop dark:bg-slate-700 slide-in-up" style="animation-delay: 100ms;">
+                            <p class="text-3xl mb-4 text-primary-teal">★★★★★</p>
+                            <p class="text-gray-600 dark:text-gray-300 italic">"The UI/UX course transformed my design process. I loved collecting the badges on the dashboard—it’s a small, motivating detail!"</p>
+                            <p class="mt-4 font-semibold text-gray-800 dark:text-white">- Jamie L., UX Designer</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-xl border-t-4 border-primary-indigo card-pop dark:bg-slate-700 slide-in-up" style="animation-delay: 150ms;">
+                            <p class="text-3xl mb-4 text-primary-teal">★★★★★</p>
+                            <p class="text-gray-600 dark:text-gray-300 italic">"The dashboard clearly shows my progress. Passing the final quiz and seeing the 'Master Learner' badge pop up was a great feeling."</p>
+                            <p class="mt-4 font-semibold text-gray-800 dark:text-white">- Chris M., Data Analyst</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-primary-indigo p-12 rounded-2xl text-center shadow-2xl slide-in-up">
+                    <h2 class="text-4xl font-extrabold text-white mb-4">Ready to Start Your Future?</h2>
+                    <p class="text-xl text-indigo-200 mb-8">Join thousands of successful learners today and gain certified skills in high-demand fields.</p>
+                    <a href="#courses" class="inline-block bg-primary-teal text-white font-bold py-4 px-12 rounded-full text-lg shadow-xl hover:bg-teal-500 transition duration-300 transform hover:scale-[1.02]">
+                        Enroll Now - It's Free to Start
+                    </a>
+                </section>
+                
+                <section>
+                    <h2 class="text-4xl font-bold text-gray-800 dark:text-white mb-8 border-b-4 border-primary-teal inline-block pb-2 slide-in-up">📰 Latest from the Blog</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="bg-white p-6 rounded-xl shadow-lg card-pop dark:bg-slate-800 slide-in-up">
+                            <h4 class="text-lg font-bold text-primary-indigo mb-2">The Rise of No-Code Tools</h4>
+                            <p class="text-gray-600 text-sm dark:text-gray-400">How visual programming is changing the development landscape.</p>
+                            <span class="text-xs text-gray-400 mt-2 block">Oct 25, 2023</span>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-lg card-pop dark:bg-slate-800 slide-in-up">
+                            <h4 class="text-lg font-bold text-primary-indigo mb-2">Top 5 Python Libraries for 2024</h4>
+                            <p class="text-gray-600 text-sm dark:text-gray-400">Our annual review of essential tools for data scientists.</p>
+                            <span class="text-xs text-gray-400 mt-2 block">Oct 18, 2023</span>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-lg card-pop dark:bg-slate-800 slide-in-up">
+                            <h4 class="text-lg font-bold text-primary-indigo mb-2">Designing for Accessibility</h4>
+                            <p class="text-gray-600 text-sm dark:text-gray-400">Key UI/UX considerations for inclusive web design.</p>
+                            <span class="text-xs text-gray-400 mt-2 block">Oct 10, 2023</span>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        `;
+        // Note: Footer categories are populated in the init() function.
+    }
+
+    /**
+     * Renders the Course Listing Page with search and filters.
+     */
+    function renderCourseListing() {
+        contentDiv.innerHTML = `
+            <div class="slide-in-up">
+                <h1 class="text-4xl font-bold text-gray-800 dark:text-white mb-2">Course Catalog</h1>
+                <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">Find the perfect path to advance your career.</p>
+
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-lg mb-10 flex flex-col md:flex-row gap-4 items-center">
+                    <div class="flex-grow w-full md:w-auto relative">
+                        <input type="text" id="course-search" placeholder="Search by title or description..." class="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-primary-teal focus:border-primary-teal dark:bg-slate-700 dark:border-slate-600 dark:text-white transition" onkeyup="filterCourses()">
+                        <svg class="absolute left-3 top-3.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+
+                    <select id="category-filter" class="w-full md:w-48 p-3 border border-gray-300 rounded-lg focus:ring-primary-teal focus:border-primary-teal dark:bg-slate-700 dark:border-slate-600 dark:text-white transition" onchange="filterCourses()">
+                        <option value="all">All Categories</option>
+                        ${[...new Set(COURSES.map(c => c.category))].map(cat => `<option value="${cat}">${cat}</option>`).join('')}
+                    </select>
+
+                    <select id="level-filter" class="w-full md:w-36 p-3 border border-gray-300 rounded-lg focus:ring-primary-teal focus:border-primary-teal dark:bg-slate-700 dark:border-slate-600 dark:text-white transition" onchange="filterCourses()">
+                        <option value="all">All Levels</option>
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Advanced">Advanced</option>
+                    </select>
+                </div>
+
+                <div id="course-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                    </div>
+                <div id="no-results" class="hidden text-center text-xl text-gray-500 dark:text-gray-400 mt-10 p-10 bg-gray-100 dark:bg-slate-800 rounded-xl">
+                    No courses found matching your criteria. Try broadening your search!
+                </div>
+            </div>
+        `;
+
+        // Initial render of all courses
+        document.getElementById('course-list').innerHTML = COURSES.map(generateCourseCard).join('');
+    }
+
+    /**
+     * Filters and renders courses based on search and selected filters.
+     */
+    function filterCourses() {
+        const searchText = document.getElementById('course-search').value.toLowerCase();
+        const categoryFilter = document.getElementById('category-filter').value;
+        const levelFilter = document.getElementById('level-filter').value;
+
+        const filteredCourses = COURSES.filter(course => {
+            const titleMatch = course.title.toLowerCase().includes(searchText);
+            const descMatch = course.description.toLowerCase().includes(searchText);
+            const categoryMatch = categoryFilter === 'all' || course.category === categoryFilter;
+            const levelMatch = levelFilter === 'all' || course.level === levelFilter;
+
+            return (titleMatch || descMatch) && categoryMatch && levelMatch;
+        });
+
+        const courseList = document.getElementById('course-list');
+        const noResults = document.getElementById('no-results');
+
+        if (filteredCourses.length > 0) {
+            courseList.innerHTML = filteredCourses.map(generateCourseCard).join('');
+            noResults.classList.add('hidden');
+        } else {
+            courseList.innerHTML = '';
+            noResults.classList.remove('hidden');
+        }
+    }
+
+
+    /**
+     * Renders the Course Detail Page.
+     */
+    function renderCourseDetail(courseId) {
+        const course = findCourse(courseId);
+        if (!course) {
+            contentDiv.innerHTML = '<div class="text-center text-red-500 text-2xl mt-10">Course not found!</div>';
+            return;
+        }
+
+        const progress = getCourseProgress(courseId);
+        const progressPercent = calculateProgressPercentage(course, progress);
+        const nextLesson = course.lessons.find(lesson => !progress.completedLessons.includes(lesson.id));
+        const startLessonLink = nextLesson ? `#lesson/${course.id}/${nextLesson.id}` : `#lesson/${course.id}/${course.lessons[0].id}`;
+        
+        // FIX: Progress color is now dynamic, using the utility classes that were given dark mode overrides in the CSS.
+        const progressColor = progressPercent === 100 ? 'bg-green-500' : 'bg-primary-indigo';
+
+
+        contentDiv.innerHTML = `
+            <div class="bg-white dark:bg-slate-800 rounded-xl shadow-2xl overflow-hidden slide-in-up">
+                <div class="w-full h-48 md:h-72 relative">
+                    <img src="${course.banner}" alt="Banner" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-black bg-opacity-50 flex flex-col justify-end p-6 md:p-12">
+                        <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-2">${course.title}</h1>
+                        <p class="text-indigo-200 text-xl">${course.description.substring(0, 100)}...</p>
+                    </div>
+                </div>
+
+                <div class="p-6 md:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-3 gap-10">
+                    <div class="lg:col-span-2">
+                        <div class="flex flex-wrap items-center space-x-4 mb-6 text-sm font-medium">
+                            <span class="text-primary-teal bg-teal-100 dark:bg-slate-700 px-3 py-1 rounded-full">${course.category}</span>
+                            <span class="text-gray-500 dark:text-gray-400 border border-gray-300 dark:border-slate-700 px-3 py-1 rounded-full">${course.level}</span>
+                            <span class="text-gray-500 dark:text-gray-400 px-3 py-1">${course.lessons.length} Lessons</span>
+                        </div>
+
+                        <h2 class="text-2xl font-semibold text-gray-800 dark:text-white mb-4">Course Overview</h2>
+                        <p class="text-gray-600 dark:text-gray-300 mb-8 leading-relaxed">${course.description}</p>
+
+                        <div class="mb-8 p-4 bg-primary-indigo/10 dark:bg-slate-700 rounded-lg shadow-inner">
+                            <h3 class="text-xl font-semibold text-primary-indigo dark:text-primary-teal mb-3">Your Progress</h3>
+                            <div class="flex justify-between items-center text-primary-indigo dark:text-primary-teal font-bold mb-2">
+                                <span>${progressPercent}% Complete</span>
+                                <span class="text-sm">${progress.completedLessons.length}/${course.lessons.length} Lessons</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-3">
+                                <div id="progress-bar-fill" class="${progressColor} h-3 rounded-full transition-all duration-1000 ease-out" style="width: ${progressPercent}%;"></div>
+                            </div>
+                        </div>
+
+                        <a href="${startLessonLink}" class="inline-flex items-center px-8 py-3 border border-transparent text-base font-medium rounded-lg shadow-xl text-white bg-primary-teal hover:bg-teal-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-teal transition transform hover:scale-[1.01] duration-300">
+                            ${progressPercent === 100 ? 'Review Course' : 'Start Lesson' + (nextLesson ? `: ${nextLesson.title.split('. ')[1]}` : '')}
+                            <svg class="ml-3 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </a>
+                    </div>
+
+                    <div class="lg:col-span-1 lg:pl-8 border-l border-gray-200 dark:border-slate-700">
+                        <h3 class="text-2xl font-semibold text-gray-800 dark:text-white mb-6">Course Content</h3>
+                        <ul id="lesson-list-detail" class="space-y-3">
+                            ${course.lessons.map((lesson, index) => {
+                                const isCompleted = progress.completedLessons.includes(lesson.id);
+                                const isLocked = index > 0 && !progress.completedLessons.includes(course.lessons[index - 1].id);
+                                const linkClass = isLocked ? 'pointer-events-none opacity-50' : (isCompleted ? 'text-gray-500 line-through' : 'text-gray-700 hover:text-primary-indigo dark:text-gray-300 dark:hover:text-primary-teal');
+                                
+                                return `
+                                    <li class="p-4 bg-gray-50 dark:bg-slate-700 rounded-lg lesson-item-hover flex justify-between items-center transition slide-in-up" style="animation-delay: ${index * 70}ms;">
+                                        <div class="flex items-center">
+                                            <span class="mr-3 text-lg ${isLocked ? 'text-red-400' : isCompleted ? 'text-green-500' : 'text-primary-indigo'}">
+                                                ${isLocked ? '&#128274;' : isCompleted ? '&#10003;' : (lesson.quiz ? '&#9733;' : '&#9679;')}
+                                            </span>
+                                            <a href="#lesson/${course.id}/${lesson.id}" class="text-base font-medium ${linkClass}">
+                                                ${lesson.title}
+                                            </a>
+                                        </div>
+                                        ${lesson.quiz ? '<span class="text-xs font-semibold text-red-600 bg-red-100 dark:bg-red-900/50 dark:text-red-300 px-2 py-0.5 rounded-full">Quiz</span>' : ''}
+                                    </li>
+                                `;
+                            }).join('')}
+                        </ul>
+                        ${progress.quizStatus ? `<div class="mt-6 p-4 ${progress.quizStatus === 'Passed' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'} dark:${progress.quizStatus === 'Passed' ? 'bg-green-900/50 text-green-300' : 'bg-red-900/50 text-red-300'} rounded-lg font-semibold border-l-4 ${progress.quizStatus === 'Passed' ? 'border-green-600' : 'border-red-600'}">Quiz Result: ${progress.quizStatus} (${progress.quizScore}/5)</div>` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+        // Ensure enrollment is marked when visiting the detail page
+        const p = getCourseProgress(courseId);
+        p.enrolled = true;
+        saveData();
+    }
+
+    /**
+     * Filters and renders courses based on search and selected filters.
+     */
+    function filterCourses() {
+        const searchText = document.getElementById('course-search').value.toLowerCase();
+        const categoryFilter = document.getElementById('category-filter').value;
+        const levelFilter = document.getElementById('level-filter').value;
+
+        const filteredCourses = COURSES.filter(course => {
+            const titleMatch = course.title.toLowerCase().includes(searchText);
+            const descMatch = course.description.toLowerCase().includes(searchText);
+            const categoryMatch = categoryFilter === 'all' || course.category === categoryFilter;
+            const levelMatch = levelFilter === 'all' || course.level === levelFilter;
+
+            return (titleMatch || descMatch) && categoryMatch && levelMatch;
+        });
+
+        const courseList = document.getElementById('course-list');
+        const noResults = document.getElementById('no-results');
+
+        if (filteredCourses.length > 0) {
+            courseList.innerHTML = filteredCourses.map(generateCourseCard).join('');
+            noResults.classList.add('hidden');
+        } else {
+            courseList.innerHTML = '';
+            noResults.classList.remove('hidden');
+        }
+    }
+
+
+    /**
+     * Renders the Lesson Viewer Page (Lesson or Quiz).
+     */
+    function renderLessonViewer(courseId, lessonId) {
+        const course = findCourse(courseId);
+        const lessonIndex = course?.lessons.findIndex(l => l.id === parseInt(lessonId));
+        const lesson = course?.lessons[lessonIndex];
+
+        if (!course || !lesson) {
+            contentDiv.innerHTML = '<div class="text-center text-red-500 text-2xl mt-10">Lesson or Course not found!</div>';
+            return;
+        }
+
+        const progress = getCourseProgress(courseId);
+        const isCompleted = progress.completedLessons.includes(lesson.id);
+        const nextLesson = course.lessons[lessonIndex + 1];
+        const prevLesson = course.lessons[lessonIndex - 1];
+
+        // Lesson Locking Check
+        const isLocked = lessonIndex > 0 && !progress.completedLessons.includes(course.lessons[lessonIndex - 1].id);
+        if (isLocked) {
+             contentDiv.innerHTML = `
+                <div class="text-center p-20 bg-white dark:bg-slate-800 rounded-xl shadow-lg slide-in-up">
+                    <span class="text-6xl mb-4 block text-red-500">&#128274;</span>
+                    <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-4">Lesson Locked!</h1>
+                    <p class="text-lg text-gray-600 dark:text-gray-400 mb-6">Please complete the previous lesson, **${course.lessons[lessonIndex - 1].title}**, before accessing this content.</p>
+                    <a href="#lesson/${course.id}/${course.lessons[lessonIndex - 1].id}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-xl text-white bg-primary-indigo hover:bg-primary-teal transition">
+                        Go to Previous Lesson
+                    </a>
+                </div>
+            `;
+            return;
+        }
+
+        // Store last visited lesson
+        progress.lastVisitedLessonId = lesson.id;
+        saveData();
+
+        let mainContent;
+        let ctaButton = '';
+
+        if (lesson.quiz) {
+            // --- QUIZ Rendering ---
+            mainContent = `
+                <div class="p-8 bg-white dark:bg-slate-800 rounded-xl shadow-lg slide-in-up">
+                    <h2 class="text-3xl font-bold text-primary-indigo dark:text-primary-teal mb-6">Final Assessment: ${course.title}</h2>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6">Answer the following 5 multiple-choice questions. You need 3 correct answers to pass and receive your certificate.</p>
+
+                    ${progress.quizStatus ? `
+                        <div class="p-6 rounded-lg ${progress.quizStatus === 'Passed' ? 'bg-green-100 text-green-800 border-green-600' : 'bg-red-100 text-red-800'} dark:${progress.quizStatus === 'Passed' ? 'bg-green-900/50 text-green-300' : 'bg-red-900/50 text-red-300'} font-bold text-xl mb-6 border-l-4">
+                            You have already ${progress.quizStatus}! Score: ${progress.quizScore}/5.
+                            <a href="#course/${course.id}" class="text-primary-indigo dark:text-primary-teal underline ml-3">Go back to course overview.</a>
+                        </div>
+                    ` : ''}
+
+                    <form id="quiz-form" ${progress.quizStatus ? 'style="pointer-events: none; opacity: 0.6;"' : ''}>
+                        ${course.quiz.map((q, index) => `
+                            <div class="mb-8 p-5 border border-gray-200 dark:border-slate-700 rounded-xl bg-gray-50 dark:bg-slate-700">
+                                <p class="font-semibold text-lg mb-4 text-gray-800 dark:text-white">Q${index + 1}: ${q.q}</p>
+                                <div class="space-y-2">
+                                    ${q.options.map(option => `
+                                        <label class="flex items-center space-x-3 cursor-pointer p-2 rounded-md hover:bg-indigo-50 dark:hover:bg-slate-600 transition">
+                                            <input type="radio" name="question-${index}" value="${option}" class="form-radio text-primary-teal h-5 w-5">
+                                            <span class="text-gray-700 dark:text-gray-300">${option}</span>
+                                        </label>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+
+                        <button type="submit" class="w-full inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-xl text-white bg-primary-teal hover:bg-teal-600 transition transform hover:scale-[1.005]">
+                            Submit Final Quiz
+                        </button>
+                    </form>
+                </div>
+            `;
+        } else {
+            // --- LESSON Rendering ---
+            mainContent = `
+                <div class="lg:col-span-2 space-y-8">
+                    <div class="aspect-w-16 aspect-h-9 bg-gray-900 rounded-xl overflow-hidden shadow-2xl">
+                        <iframe class="w-full h-full" src="${lesson.video}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-800 p-8 rounded-xl shadow-lg slide-in-up">
+                        <h3 class="text-3xl font-bold text-gray-800 dark:text-white mb-4">Lesson Notes</h3>
+                        <p class="text-gray-600 dark:text-gray-300 leading-relaxed">${lesson.content}</p>
+                    </div>
+
+                    <div class="pt-4 flex justify-between items-center">
+                        <button id="mark-complete-btn" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-lg text-white ${isCompleted ? 'bg-green-500 hover:bg-green-600' : 'bg-primary-indigo hover:bg-primary-teal'} transition transform hover:scale-[1.01] duration-300">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${isCompleted ? 'M5 13l4 4L19 7' : 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'}"></path></svg>
+                            ${isCompleted ? 'Lesson Completed' : 'Mark as Completed & Continue'}
+                        </button>
+                        ${nextLesson ? `<a href="#lesson/${course.id}/${nextLesson.id}" class="text-primary-indigo dark:text-primary-teal font-semibold hover:text-teal-600 transition inline-flex items-center">Next Lesson &rarr;</a>` : ''}
+                    </div>
+                </div>
+            `;
+            ctaButton = `<div class="p-4 bg-white dark:bg-slate-800 rounded-xl shadow-lg mt-6">
+                <button id="mark-complete-btn-2" class="w-full inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-lg text-white ${isCompleted ? 'bg-green-500 hover:bg-green-600' : 'bg-primary-indigo hover:bg-primary-teal'} transition transform hover:scale-[1.005]">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${isCompleted ? 'M5 13l4 4L19 7' : 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'}"></path></svg>
+                    ${isCompleted ? 'Lesson Completed' : 'Mark as Completed'}
+                </button>
+            </div>`;
+        }
+
+
+        contentDiv.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2">
+                    <div class="flex items-center mb-4 text-gray-500 dark:text-gray-400 text-sm">
+                        <a href="#course/${course.id}" class="hover:text-primary-indigo dark:hover:text-primary-teal">${course.title}</a>
+                        <span class="mx-2">/</span>
+                        <span>${lesson.title}</span>
+                    </div>
+                    <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white mb-6">${lesson.title}</h1>
+
+                    ${mainContent}
+
+                    <div class="flex justify-between mt-6">
+                        ${prevLesson ? `<a href="#lesson/${course.id}/${prevLesson.id}" class="inline-flex items-center text-primary-indigo dark:text-primary-teal font-semibold hover:text-teal-600 transition"><svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg> Previous</a>` : '<div></div>'}
+                        ${nextLesson ? `<a href="#lesson/${course.id}/${nextLesson.id}" class="inline-flex items-center text-primary-indigo dark:text-primary-teal font-semibold hover:text-teal-600 transition">Next <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></a>` : '<div></div>'}
+                    </div>
+                </div>
+
+                <div class="lg:col-span-1">
+                    <div class="bg-gray-100 dark:bg-slate-700 p-6 rounded-xl shadow-xl sticky top-20 slide-in-up">
+                        <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4">Course Lessons</h3>
+                        <ul class="space-y-2 text-sm max-h-[60vh] overflow-y-auto">
+                            ${course.lessons.map((l, index) => {
+                                const isSidebarCompleted = progress.completedLessons.includes(l.id);
+                                const isCurrent = l.id === lesson.id;
+                                const isSidebarLocked = index > 0 && !progress.completedLessons.includes(course.lessons[index - 1].id);
+                                const linkClass = isSidebarLocked ? 'pointer-events-none opacity-50' : (isCurrent ? 'text-primary-indigo font-bold' : (isSidebarCompleted ? 'text-gray-500' : 'text-gray-700 hover:text-primary-indigo dark:text-gray-300 dark:hover:text-primary-teal'));
+
+                                return `
+                                    <li class="flex items-center p-3 rounded-lg transition ${isCurrent ? 'bg-primary-indigo/20 dark:bg-primary-teal/20 shadow-md' : (isSidebarLocked ? 'bg-red-50 dark:bg-red-900/50' : 'hover:bg-gray-200 dark:hover:bg-slate-600')}">
+                                        <span class="mr-3 text-sm ${isSidebarLocked ? 'text-red-500' : isSidebarCompleted ? 'text-green-500' : 'text-primary-indigo'}">
+                                            ${isSidebarLocked ? '&#128274;' : isSidebarCompleted ? '&#10003;' : '&#9679;'}
+                                        </span>
+                                        <a href="#lesson/${course.id}/${l.id}" class="${linkClass}">${l.title}</a>
+                                        ${l.quiz ? '<span class="ml-auto text-xs font-medium text-red-600">Quiz</span>' : ''}
+                                    </li>
+                                `;
+                            }).join('')}
+                        </ul>
+                        ${ctaButton}
+                    </div>
+                </div>
+            </div>
+        `;
+
+        if (lesson.quiz) {
+            document.getElementById('quiz-form')?.addEventListener('submit', (e) => handleQuizSubmission(e, courseId));
+        } else {
+            document.getElementById('mark-complete-btn')?.addEventListener('click', () => markLessonCompleted(courseId, lesson.id));
+            document.getElementById('mark-complete-btn-2')?.addEventListener('click', () => markLessonCompleted(courseId, lesson.id));
+        }
+    }
+
+    /**
+     * Renders the User Dashboard Page, including achievements.
+     */
+    function renderDashboard() {
+        const enrolledCourses = COURSES.map(course => {
+            const progress = getCourseProgress(course.id);
+            if (progress.enrolled) {
+                const progressPercent = calculateProgressPercentage(course, progress);
+                const lastVisited = course.lessons.find(l => l.id === progress.lastVisitedLessonId);
+                return { course, progress, progressPercent, lastVisited };
+            }
+            return null;
+        }).filter(c => c !== null);
+
+        contentDiv.innerHTML = `
+            <div class="slide-in-up">
+                <h1 class="text-4xl font-bold text-gray-800 dark:text-white mb-2">My Learning Dashboard</h1>
+                <p class="text-lg text-gray-600 dark:text-gray-400 mb-10">Your progress, achievements, and next steps.</p>
+
+                <section class="mb-10 p-6 bg-white dark:bg-slate-800 rounded-xl shadow-xl">
+                    <h2 class="text-2xl font-bold text-primary-teal mb-4 flex items-center">
+                        &#127942; Achievements & Badges
+                    </h2>
+                    ${achievements.length > 0 ? `
+                        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
+                            ${achievements.map(badge => `
+                                <div class="p-3 text-center rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-700 shadow-md transform hover:scale-[1.05] transition duration-300">
+                                    <span class="text-4xl ${badge.color} block">${badge.icon}</span>
+                                    <p class="font-bold text-sm text-gray-800 dark:text-white mt-1">${badge.name}</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">${badge.description}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : `
+                        <div class="text-center p-6 text-gray-500 dark:text-gray-400 border border-dashed border-gray-300 dark:border-slate-600 rounded-lg">
+                            No badges unlocked yet! Complete your first course to earn the 'First Step' badge.
+                        </div>
+                    `}
+                </section>
+                
+                <section>
+                    <h2 class="text-2xl font-bold text-primary-indigo mb-6">Enrolled Courses (${enrolledCourses.length})</h2>
+                    ${enrolledCourses.length === 0 ? `
+                        <div class="bg-yellow-50 dark:bg-yellow-900/30 border-l-4 border-yellow-400 p-5 rounded-lg">
+                            <p class="font-medium text-yellow-800 dark:text-yellow-300">You are not currently enrolled in any courses. Start your journey today!</p>
+                            <a href="#courses" class="text-yellow-600 dark:text-yellow-400 underline mt-2 inline-block">Browse Courses &rarr;</a>
+                        </div>
+                    ` : `
+                        <div class="space-y-8">
+                            ${enrolledCourses.map(({ course, progress, progressPercent, lastVisited }) => {
+                                const progressColor = progressPercent === 100 ? 'bg-green-500' : 'bg-primary-indigo';
+                                const progressBg = progressPercent === 100 ? 'bg-green-100' : 'bg-indigo-100';
+
+                                return `
+                                    <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-lg border-t-4 border-primary-indigo card-pop slide-in-up">
+                                        <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-2">
+                                            <a href="#course/${course.id}" class="hover:text-primary-teal transition">${course.title}</a>
+                                        </h2>
+                                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">${course.category} | ${course.level}</p>
+
+                                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 items-center">
+                                            <div class="col-span-1 md:col-span-2">
+                                                <h3 class="text-lg font-semibold mb-2 text-gray-700 dark:text-gray-300">Overall Progress</h3>
+                                                <div class="text-2xl font-extrabold ${progressPercent === 100 ? 'text-green-600' : 'text-primary-indigo'} mb-2">${progressPercent}%</div>
+                                                <div class="w-full ${progressBg} dark:bg-slate-700 rounded-full h-3">
+                                                    <div class="${progressColor} h-3 rounded-full transition-all duration-700" style="width: ${progressPercent}%;"></div>
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <h3 class="text-lg font-semibold mb-2 text-gray-700 dark:text-gray-300">Last Visited</h3>
+                                                ${lastVisited ? `
+                                                    <p class="text-gray-600 dark:text-gray-300">
+                                                        <a href="#lesson/${course.id}/${lastVisited.id}" class="text-primary-teal hover:text-teal-600 font-medium transition">
+                                                            ${lastVisited.title.split('. ')[1]}
+                                                        </a>
+                                                    </p>
+                                                ` : '<p class="text-gray-400">Not started yet.</p>'}
+                                            </div>
+
+                                            <div>
+                                                <h3 class="text-lg font-semibold mb-2 text-gray-700 dark:text-gray-300">Quiz Status</h3>
+                                                ${progress.quizStatus ? `
+                                                    <p class="text-lg font-bold ${progress.quizStatus === 'Passed' ? 'text-green-600' : 'text-red-600'}">
+                                                        ${progress.quizStatus}
+                                                    </p>
+                                                    <p class="text-sm text-gray-500 dark:text-gray-400">Score: ${progress.quizScore}/5</p>
+                                                ` : '<p class="text-gray-400">Quiz pending.</p>'}
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </section>
+            </div>
+        `;
+    }
+
+    /**
+     * Handles the logic for marking a lesson as completed.
+     */
+    function markLessonCompleted(courseId, lessonId) {
+        const progress = getCourseProgress(courseId);
+        const course = findCourse(courseId);
+
+        if (!progress.completedLessons.includes(lessonId)) {
+            progress.completedLessons.push(lessonId);
+            // Update progress percentage
+            progress.progress = calculateProgressPercentage(course, progress);
+            saveData();
+            showStatusMessage('Lesson Marked as Complete!', 'bg-green-500');
+
+            // Check if all lessons are complete (before quiz)
+            const allLessonsComplete = course.lessons
+                .filter(l => !l.quiz)
+                .every(l => progress.completedLessons.includes(l.id));
+
+            if (allLessonsComplete) {
+                const nextLesson = course.lessons.find(l => l.quiz);
+                if (nextLesson) {
+                    showStatusMessage('All lessons complete! Time for the final Quiz!', 'bg-primary-teal');
+                    window.location.hash = `#lesson/${courseId}/${nextLesson.id}`;
+                    return;
+                }
+            }
+        } else {
+            showStatusMessage('Lesson was already completed.', 'bg-yellow-500');
+        }
+
+        // Re-render the lesson viewer to update the button and progress
+        renderLessonViewer(courseId, lessonId);
+    }
+
+    /**
+     * Handles the submission and scoring of the course quiz.
+     */
+    function handleQuizSubmission(e, courseId) {
+        e.preventDefault();
+
+        const course = findCourse(courseId);
+        const progress = getCourseProgress(courseId);
+        const form = e.target;
+        let score = 0;
+        const requiredScore = 3;
+
+        course.quiz.forEach((q, index) => {
+            const selectedOption = form.elements[`question-${index}`].value;
+            if (selectedOption === q.answer) {
+                score++;
+            }
+        });
+
+        progress.quizScore = score;
+        progress.quizStatus = score >= requiredScore ? 'Passed' : 'Failed';
+        
+        // Mark the final lesson (quiz) as completed
+        const quizLesson = course.lessons.find(l => l.quiz);
+        if (quizLesson && !progress.completedLessons.includes(quizLesson.id)) {
+             progress.completedLessons.push(quizLesson.id);
+        }
+
+        // Update progress one last time after the quiz is marked complete
+        progress.progress = calculateProgressPercentage(course, progress); 
+
+        saveData();
+
+        const statusColor = progress.quizStatus === 'Passed' ? 'bg-green-600' : 'bg-red-600';
+        showStatusMessage(`Quiz Submitted! You scored ${score}/5. Status: ${progress.quizStatus}.`, statusColor);
+
+        // Check for achievements
+        checkAndAwardAchievements();
+
+        // Re-render to show result and disable form
+        renderLessonViewer(courseId, quizLesson.id);
+    }
+
+    /**
+     * Shows a transient status message instead of window.alert
+     */
+    function showStatusMessage(message, bgColor) {
+        let msgBox = document.getElementById('status-message-box');
+        if (!msgBox) return; // Should not happen
+
+        msgBox.className = `fixed top-4 right-4 z-[9999] p-4 rounded-lg shadow-xl text-white font-semibold transform transition-all duration-300 ease-out ${bgColor}`;
+        msgBox.innerText = message;
+        msgBox.classList.remove('hidden');
+        msgBox.style.opacity = 1;
+        msgBox.style.transform = 'translateX(0)';
+
+        setTimeout(() => {
+            msgBox.style.opacity = 0;
+            msgBox.style.transform = 'translateX(100%)';
+            setTimeout(() => {
+                msgBox.classList.add('hidden');
+            }, 300);
+        }, 3000);
+    }
+
+
+    // --- Routing and Initialization ---
+
+    /**
+     * Determines which page to render based on the URL hash.
+     */
+    function handleRouting() {
+        const hash = window.location.hash.slice(1); // Remove '#'
+        let view = 'home';
+        let parts = [];
+
+        if (hash) {
+            parts = hash.split('/');
+            view = parts[0];
+        }
+
+        loadData(); // Always reload data before rendering
+
+        switch (view) {
+            case 'home':
+                renderHomepage();
+                break;
+            case 'courses':
+                renderCourseListing();
+                break;
+            case 'course': // #course/1
+                if (parts[1]) renderCourseDetail(parts[1]);
+                else window.location.hash = '#courses';
+                break;
+            case 'lesson': // #lesson/1/101
+                if (parts[1] && parts[2]) renderLessonViewer(parts[1], parts[2]);
+                else window.location.hash = '#courses';
+                break;
+            case 'dashboard':
+                renderDashboard();
+                break;
+            default:
+                window.location.hash = '#home';
+                renderHomepage();
+                break;
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Handles the Dark Mode Toggle feature.
+     */
+    function setupDarkMode() {
+        const toggleButton = document.getElementById('dark-mode-toggle');
+        const body = document.body;
+
+        const isDarkMode = localStorage.getItem('theme') === 'dark';
+        if (isDarkMode) {
+            body.classList.add('dark');
+        }
+
+        toggleButton.addEventListener('click', () => {
+            body.classList.toggle('dark');
+            if (body.classList.contains('dark')) {
+                localStorage.setItem('theme', 'dark');
+            } else {
+                localStorage.setItem('theme', 'light');
+            }
+        });
+    }
+
+    /**
+     * Populates the footer categories.
+     */
+    function populateFooter() {
+         const uniqueCategories = [...new Set(COURSES.map(c => c.category))];
+         const footerCategories = document.getElementById('footer-categories');
+         if (footerCategories) {
+            footerCategories.innerHTML = uniqueCategories.map(category => `
+                 <span class="text-xs text-gray-300 bg-gray-700 dark:bg-slate-700 px-3 py-1 rounded-full cursor-pointer hover:bg-primary-indigo transition">${category}</span>
+            `).join('');
+         }
+    }
+
+
+    /**
+     * Main initialization function.
+     */
+    function init() {
+        // Load existing data from localStorage
+        loadData();
+
+        // Set up dark mode
+        setupDarkMode();
+
+        // Populate the static footer categories
+        populateFooter();
+
+        // Listen for hash changes to simulate routing
+        window.addEventListener('hashchange', handleRouting);
+
+        // Initial render based on the current hash
+        if (!window.location.hash) {
+            window.location.hash = '#home';
+        } else {
+            handleRouting();
+        }
+    }
+
+    // Start the application once the DOM is fully loaded
+    window.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
